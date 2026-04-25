@@ -1,0 +1,26 @@
+# Virtual environment
+venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# macOS system files
+.DS_Store
+
+# Raw and processed data
+data/raw_midi/
+data/processed/
+
+# Outputs (generated samples, models, etc.)
+outputs/
+
+# Log files
+*.log
+
+# Model files (if saved as .h5 or .pt)
+*.h5
+*.pt
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
