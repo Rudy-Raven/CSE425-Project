@@ -54,7 +54,7 @@ TF_NUM_LAYERS = 4
 TF_DIM_FF = 512
 TF_DROPOUT = 0.1
 TF_MAX_SEQ_LEN = 512
-TF_EPOCHS = 1
+TF_EPOCHS = 30
 
 # ─── RLHF (Task 4) ─────────────────────────────────────────────────
 RLHF_LR = 1e-4

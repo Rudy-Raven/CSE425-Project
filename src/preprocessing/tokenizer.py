@@ -77,12 +77,14 @@ def midi_to_tokens(midi_path, max_length=None):
         # Encode time shift
         dt = time - current_time
         if dt > 0:
-            # Break into chunks of MAX_TIME_SHIFT
-            while dt > 0:
-                shift = min(int(round(dt / TIME_SHIFT_UNIT)), MAX_TIME_SHIFT)
-                if shift > 0:
-                    tokens.append(TIME_SHIFT_OFFSET + shift - 1)
-                dt -= shift * TIME_SHIFT_UNIT
+            # Break into chunks of MAX_TIME_SHIFT.
+            # Use ceil + minimum 1 step so tiny positive dt does not cause shift=0 infinite loops.
+            remaining = dt
+            while remaining > 1e-9:
+                shift = min(int(np.ceil(remaining / TIME_SHIFT_UNIT)), MAX_TIME_SHIFT)
+                shift = max(1, shift)
+                tokens.append(TIME_SHIFT_OFFSET + shift - 1)
+                remaining -= shift * TIME_SHIFT_UNIT
             current_time = time
 
         # Encode velocity (only for note_on)

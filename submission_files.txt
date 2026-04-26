@@ -1,0 +1,24 @@
+Submission set (exactly 15 MIDI files)
+
+Task 1 (3 files):
+outputs/task1/samples/ae_sample_1.mid
+outputs/task1/samples/ae_sample_3.mid
+outputs/task1/samples/ae_sample_5.mid
+
+Task 2 (3 files):
+outputs/task2/samples/vae_sample_1.mid
+outputs/task2/samples/vae_sample_3.mid
+outputs/task2/samples/vae_sample_5.mid
+
+Task 3 (5 files):
+outputs/task3/samples/transformer_1.mid
+outputs/task3/samples/transformer_3.mid
+outputs/task3/samples/transformer_5.mid
+outputs/task3/samples/transformer_7.mid
+outputs/task3/samples/transformer_9.mid
+
+Task 4 (4 files):
+outputs/task4/after_rlhf/after_1.mid
+outputs/task4/after_rlhf/after_4.mid
+outputs/task4/after_rlhf/after_7.mid
+outputs/task4/after_rlhf/after_9.mid

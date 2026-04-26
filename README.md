@@ -1,28 +1,3 @@
-<<<<<<< HEAD
-# Music Generation using Unsupervised Machine Learning
-
-CSE425 Project - Task 1
-
-## Overview
-This project implements an LSTM Autoencoder for unsupervised music generation using MIDI data.
-
-## Pipeline
-- MIDI preprocessing (PrettyMIDI)
-- Piano-roll conversion
-- Sequence generation (64x128)
-- LSTM Autoencoder training
-- Music generation
-
-## Project Structure
-- src/preprocessing → data processing
-- src/models → LSTM autoencoder
-- src/training → training script
-- src/generation → music generation
-
-## Notes
-- Large datasets and outputs are excluded via .gitignore
-- Model trained on subset of MAESTRO dataset
-=======
 # Unsupervised Neural Network for Multi-Genre Music Generation
 
 **Course:** CSE425/EEE474 — Neural Networks  
@@ -90,6 +65,9 @@ python -m src.training.train_baselines
 
 # Task 4: RLHF (requires trained VAE from Task 2)
 python -m src.training.train_rlhf
+
+# Task 4 fast-path (uses Task 3 Transformer samples + human scores)
+python -m src.training.train_task4_fastpath
 ```
 
 ### 3. Generation
@@ -116,6 +94,13 @@ python -m src.evaluation.plot_results
 
 # Generate/analyze human survey
 python -m src.evaluation.survey_template
+
+# Self-assessment workflow (Task 4, single evaluator)
+# 1) Create 3 randomized session forms
+python -m src.evaluation.survey_template --mode self --sessions 3
+# 2) Fill each generated CSV in outputs/survey_results/
+# 3) Aggregate and analyze all sessions
+python -m src.evaluation.survey_template --mode self --analyze-only
 ```
 
 ## Project Structure
@@ -194,4 +179,3 @@ music-generation-unsupervised/
 - β-VAE: Higgins et al., 2017
 - Music Transformer: Huang et al., 2018
 - RLHF: Christiano et al., 2017
->>>>>>> 84c7e51 (Initial commit with updated code and files)

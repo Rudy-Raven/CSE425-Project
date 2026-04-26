@@ -1,7 +1,7 @@
 # src/generation/generate_vae_music.py
 """
 Task 2: Generate music from trained VAE.
-Generates 10 diverse multi-genre samples by sampling z ~ N(0, I).
+Generates 5 diverse multi-genre samples by sampling z ~ N(0, I).
 Also performs latent interpolation between 2 samples.
 """
 import os
@@ -22,7 +22,7 @@ SAMPLE_DIR = os.path.join(TASK_DIR, "samples")
 INTERP_DIR = os.path.join(TASK_DIR, "interpolations")
 CHECKPOINT = os.path.join(TASK_DIR, "checkpoints", "vae.pth")
 
-NUM_SAMPLES = 10
+NUM_SAMPLES = 5
 NUM_INTERP_STEPS = 5
 
 

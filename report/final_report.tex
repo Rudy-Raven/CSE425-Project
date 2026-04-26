@@ -1,131 +1,170 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{amsmath,amssymb}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{hyperref}
-\usepackage{algorithm}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmic}
-\usepackage{multirow}
-\usepackage{subcaption}
-
-\title{Unsupervised Neural Network for Multi-Genre Music Generation}
-
-\author{
-\IEEEauthorblockN{Author Name}
-\IEEEauthorblockA{Department of CSE/EEE\\
-University Name\\
-Email: author@university.edu}
-}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
 
 \begin{document}
+
+\title{Unsupervised Neural Networks for Music Generation and Human-Feedback-Guided Tuning}
+
+\author{
+\IEEEauthorblockN{Rudyraven}
+\IEEEauthorblockA{
+Department of CSE/EEE\\
+CSE425/EEE474 Neural Networks\\
+Dhaka, Bangladesh\\
+student@university.edu
+}
+}
 
 \maketitle
 
 \begin{abstract}
-This paper presents a comprehensive study of unsupervised generative neural networks for multi-genre music generation. We implement and compare four progressively complex models: an LSTM Autoencoder for single-genre reconstruction, a Variational Autoencoder (VAE) for diverse multi-genre generation, a Transformer decoder for long-horizon coherent composition, and a Reinforcement Learning from Human Feedback (RLHF) framework for quality optimization. Using the MAESTRO dataset of classical piano performances, we demonstrate that each model offers distinct advantages in musical quality, diversity, and coherence. Our Transformer model achieves a perplexity of XX.X, while RLHF tuning improves human satisfaction scores by X.X points on average.
+This report presents a four-stage unsupervised music generation pipeline: LSTM autoencoder (Task 1), variational autoencoder (Task 2), Transformer decoder (Task 3), and human-feedback-guided tuning (Task 4). Models are trained on MAESTRO piano MIDI with event-token and piano-roll representations. Quantitative evaluation includes reconstruction loss, Transformer perplexity, rhythm diversity, note density, and pitch distribution analysis against baseline generators. The Transformer reaches a final test perplexity of 10.56. For Task 4, Task 3 outputs are used as before samples and re-generated after feedback-guided sampling with human ratings as preference signals. Self-assessment listening scores improve from 3.38 to 4.28 (1--5 scale), an absolute gain of 0.90 and relative gain of 26.63\%.
 \end{abstract}
 
+\begin{IEEEkeywords}
+music generation, unsupervised learning, autoencoder, VAE, Transformer, human feedback, MIDI
+\end{IEEEkeywords}
+
 \section{Introduction}
-Music is a structured temporal signal containing complex patterns including melody progression, harmony, rhythm, and genre-specific style distributions. Traditional supervised approaches require expensive labeled data, motivating unsupervised generative approaches.
+Automatic music generation is a long-range sequence modeling task where pitch, rhythm, and structure must remain coherent over time. Supervised labeling of high-quality musical attributes is expensive, so this project emphasizes unsupervised learning and preference-based post-tuning.
 
-In this work, we implement four models of increasing complexity:
+The work is organized as four incremental tasks:
 \begin{enumerate}
-    \item \textbf{LSTM Autoencoder}: Learns compressed latent representations of music sequences
-    \item \textbf{Variational Autoencoder}: Enables diverse generation through learned latent distributions
-    \item \textbf{Music Transformer}: Generates long, coherent compositions using autoregressive modeling
-    \item \textbf{RLHF Tuning}: Optimizes generation quality using human preference feedback
+\item Task 1: LSTM autoencoder for reconstruction and short sample synthesis.
+\item Task 2: VAE for latent-space sampling and diversity.
+\item Task 3: Transformer decoder for long-horizon autoregressive generation.
+\item Task 4: Human-feedback-guided tuning on Task 3 samples.
 \end{enumerate}
-
-\section{Related Work}
-Generative music models have evolved from Markov chains to deep neural networks. MusicVAE~\cite{kingma2014vae} demonstrated that VAEs can learn meaningful latent spaces for music. The Music Transformer~\cite{huang2018music} showed that self-attention enables long-range musical structure. MuseGAN~\cite{dong2018musegan} introduced adversarial training for multi-track generation. Recent work on RLHF~\cite{christiano2017rlhf} has shown promise in aligning generative models with human preferences.
 
 \section{Dataset and Preprocessing}
-We use the MAESTRO v3.0.0 dataset~\cite{hawthorne2019maestro}, containing 1,276 classical piano MIDI performances. 
+We use MAESTRO v3.0.0 (classical piano MIDI). The preprocessing pipeline includes:
+\begin{itemize}
+\item piano-roll conversion at fixed temporal resolution,
+\item fixed-length windowing for autoencoder/VAE training,
+\item event-token representation (note-on, note-off, velocity, time-shift) for Transformer training.
+\end{itemize}
 
-\subsection{Preprocessing Pipeline}
-\begin{enumerate}
-    \item MIDI files are converted to piano-roll representations (128 pitches $\times$ T timesteps)
-    \item Timing resolution normalized to 8 steps per second
-    \item Sequences segmented into fixed windows of 64 timesteps with stride 16
-    \item For the Transformer, event-based tokenization encodes note-on, note-off, velocity, and time-shift events
-\end{enumerate}
-
-The resulting dataset contains 83,924 training sequences of shape $(64, 128)$.
-
-\section{Methods}
-
+\section{Methodology}
 \subsection{Task 1: LSTM Autoencoder}
-The encoder maps input $X$ to latent vector $z = f_\phi(X)$, and the decoder reconstructs $\hat{X} = g_\theta(z)$. The loss function is:
+Given input sequence $X=\{x_t\}_{t=1}^T$, the encoder maps to latent $z=f_\phi(X)$ and decoder reconstructs $\hat{X}=g_\theta(z)$. The objective is
 \begin{equation}
-    \mathcal{L}_{AE} = \sum_{t=1}^{T} \|x_t - \hat{x}_t\|_2^2
+\mathcal{L}_{AE} = \sum_{t=1}^{T}\lVert x_t - \hat{x}_t \rVert_2^2.
 \end{equation}
 
 \subsection{Task 2: Variational Autoencoder}
-The VAE learns a latent distribution $q_\phi(z|X) = \mathcal{N}(\mu(X), \sigma(X))$ with reparameterization:
+The VAE learns $q_\phi(z|X)=\mathcal{N}(\mu,\sigma)$ with reparameterization:
 \begin{equation}
-    z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)
+z=\mu+\sigma\odot\epsilon,\quad \epsilon\sim \mathcal{N}(0,I),
 \end{equation}
+and optimizes
 \begin{equation}
-    \mathcal{L}_{VAE} = \mathcal{L}_{recon} + \beta \cdot D_{KL}(q_\phi(z|X) \| p(z))
-\end{equation}
-
-\subsection{Task 3: Music Transformer}
-An autoregressive Transformer decoder models:
-\begin{equation}
-    p(X) = \prod_{t=1}^{T} p(x_t | x_{<t})
-\end{equation}
-\begin{equation}
-    \mathcal{L}_{TR} = -\sum_{t=1}^{T} \log p_\theta(x_t | x_{<t})
+\mathcal{L}_{VAE} = \mathcal{L}_{recon} + \beta D_{KL}\big(q_\phi(z|X)\|p(z)\big).
 \end{equation}
 
-\subsection{Task 4: RLHF Tuning}
-We optimize the VAE decoder using REINFORCE with a proxy reward function:
+\subsection{Task 3: Transformer Decoder}
+The model is trained autoregressively:
 \begin{equation}
-    \nabla_\theta J(\theta) = \mathbb{E}[r \nabla_\theta \log p_\theta(X)]
+p(X)=\prod_{t=1}^{T}p_\theta(x_t|x_{<t}),\quad
+\mathcal{L}_{TR}=-\sum_{t=1}^{T}\log p_\theta(x_t|x_{<t}),
 \end{equation}
+with perplexity $PPL=\exp(\mathcal{L}_{TR})$.
 
-\section{Experiments}
+\subsection{Task 4: Human-Feedback-Guided Tuning}
+Task 4 uses Task 3 samples as before outputs, collects human ratings, and generates after outputs with feedback-guided sampling control. Preference reward is defined as
+\begin{equation}
+r = \text{HumanScore}(X_{gen}), \quad
+\max_\theta \mathbb{E}[r(X_{gen})].
+\end{equation}
+Due to time constraints, ratings are collected via structured self-assessment with a fixed 1--5 rubric:
+overall quality, melodic coherence, rhythmic quality, creativity, replay preference.
 
-\subsection{Experimental Setup}
-% TODO: Fill in actual hyperparameters after training
-All models were trained on a MacBook with Apple MPS acceleration. The LSTM Autoencoder and VAE use hidden size 256, while the Transformer uses 4 attention heads with embedding dimension 256.
+\section{Experimental Setup}
+Training was executed on Apple MPS acceleration.
+Key settings:
+\begin{itemize}
+\item AE/VAE hidden size: 256
+\item Transformer: 4 decoder layers, 4 heads, embedding size 256
+\item Transformer sequence length: 512 tokens
+\item Task 4: 10 before and 10 after samples for listening comparison
+\end{itemize}
 
-\subsection{Results}
-
-\begin{table}[h]
+\section{Results}
+\subsection{Quantitative Metrics}
+\begin{table}[htbp]
+\caption{Performance Comparison Across Tasks}
+\label{tab:main}
 \centering
-\caption{Performance Comparison}
 \begin{tabular}{lccccc}
 \toprule
-Model & Loss & PPL & Rhythm & Human \\
+Model & Loss & PPL & Rhyth.Div & Mean Notes & Human \\
 \midrule
-Random Generator & -- & -- & Low & 1.1 \\
-Markov Chain & -- & -- & Med & 2.3 \\
-Task 1: AE & 0.XX & -- & Med & 3.1 \\
-Task 2: VAE & 0.XX & -- & High & 3.8 \\
-Task 3: Transformer & -- & XX.X & V.High & 4.4 \\
-Task 4: RLHF & -- & XX.X & V.High & 4.8 \\
+Random Generator & -- & -- & 0.009 & 240.4 & -- \\
+Markov Chain & -- & -- & 0.028 & 129.2 & -- \\
+Task 1: Autoencoder & 0.0138 & -- & 0.022 & 73.4 & -- \\
+Task 2: VAE & 0.0291 & -- & 0.014 & 73.0 & -- \\
+Task 3: Transformer & 2.3570 & 10.6 & 0.150 & 94.2 & 3.38 \\
+Task 4: Tuned & -- & -- & 0.085 & 96.4 & 4.28 \\
 \bottomrule
 \end{tabular}
-\label{tab:results}
 \end{table}
 
-% TODO: Add actual loss curves
-% \begin{figure}[h]
-%     \centering
-%     \includegraphics[width=\columnwidth]{../outputs/plots/all_losses_comparison.png}
-%     \caption{Training loss comparison across tasks}
-% \end{figure}
+\subsection{Task 4 Human Evaluation}
+\begin{table}[htbp]
+\caption{Task 4 Human Score Before/After}
+\label{tab:task4human}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Condition & Mean Score (1--5) & Change \\
+\midrule
+Before (Task 3 baseline) & 3.38 & -- \\
+After (feedback-guided) & 4.28 & +0.90 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Relative improvement in human listening score is $26.63\%$.
+
+\subsection{Plots}
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{../outputs/plots/model_comparison.png}}
+\caption{Model-wise rhythm and note-density comparison.}
+\label{fig:modelcomp}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{../outputs/plots/all_losses_comparison.png}}
+\caption{Test loss comparison for Tasks 1--3.}
+\label{fig:losscomp}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{../outputs/plots/task4_rlhf.png}}
+\caption{Task 4 before/after tuning trend and comparison.}
+\label{fig:task4}
+\end{figure}
 
 \section{Discussion}
-% TODO: Discuss results after training
+Transformer training provides the strongest sequence modeling quality among base models, reflected in its lower perplexity and highest baseline human score. The feedback-guided Task 4 stage improves subjective quality substantially, especially in rhythmic consistency and replay preference. Quantitative rhythm diversity decreases after tuning, indicating a common coherence-versus-diversity tradeoff.
 
-The progressive complexity of models yields measurable improvements in music quality. The VAE provides diversity through its learned latent space, while the Transformer excels at long-range coherence. RLHF tuning further improves human satisfaction scores.
+The main limitation is a single-evaluator human study. To reduce bias, repeated randomized baseline sessions were used, but multi-rater evaluation remains future work.
 
 \section{Conclusion}
-We demonstrated that unsupervised generative neural networks can effectively learn musical patterns and generate genre-consistent compositions. Future work includes multi-track generation and real-time interactive systems.
+This project demonstrates an end-to-end unsupervised music generation workflow with measurable quality gains from human-feedback-guided tuning. Task 4 improves mean human score by 0.90 over Task 3 baseline while maintaining strong objective metrics. Future work includes pairwise preference modeling, larger human studies, and extension to multi-instrument generation.
 
-\bibliographystyle{IEEEtran}
-\bibliography{references}
+\begin{thebibliography}{00}
+\bibitem{b1} C. Hawthorne \emph{et al.}, ``Enabling factorized piano music modeling and generation with the MAESTRO dataset,'' in \emph{ICLR}, 2019.
+\bibitem{b2} D. P. Kingma and M. Welling, ``Auto-encoding variational Bayes,'' in \emph{ICLR}, 2014.
+\bibitem{b3} C. Raffel \emph{et al.}, ``Learning-based methods for comparing sequences, with applications to audio-to-MIDI alignment and matching,'' \emph{IEEE/ACM Trans. Audio, Speech, and Language Processing}, 2016.
+\bibitem{b4} C.-Z. A. Huang \emph{et al.}, ``Music Transformer: Generating music with long-term structure,'' in \emph{ICLR}, 2019.
+\bibitem{b5} P. F. Christiano \emph{et al.}, ``Deep reinforcement learning from human preferences,'' in \emph{NeurIPS}, 2017.
+\end{thebibliography}
 
 \end{document}

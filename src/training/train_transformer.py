@@ -170,10 +170,10 @@ def save_training_plots(history):
 
 def train(no_plot=False, num_files=50, single_file_test=False, force_retokenize=False):
     if DEVICE.type not in {"cuda", "mps"}:
-        raise RuntimeError(
-            "GPU is required for Transformer training, but current device is "
-            f"'{DEVICE.type}'. Ensure CUDA/MPS is available, or run from an "
-            "environment where GPU is exposed."
+        print(
+            "WARNING: Running Transformer training on CPU. "
+            "This is supported but may be slow. "
+            "For faster runs, use a CUDA/MPS-enabled environment."
         )
     print(f"Device: {DEVICE}")
 

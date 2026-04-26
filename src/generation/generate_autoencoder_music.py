@@ -1,7 +1,7 @@
 # src/generation/generate_autoencoder_music.py
 """
 Task 1: Generate music from trained LSTM Autoencoder.
-Generates 10 MIDI samples by encoding real data + adding latent noise.
+Generates 5 MIDI samples by encoding real data + adding latent noise.
 """
 import os
 import sys
@@ -22,7 +22,7 @@ SAMPLE_DIR = os.path.join(TASK_DIR, "samples")
 CHECKPOINT = os.path.join(TASK_DIR, "checkpoints", "autoencoder.pth")
 
 LATENT_NOISE_STD = 0.25
-NUM_SAMPLES = 10
+NUM_SAMPLES = 5
 
 
 def load_model():
